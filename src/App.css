@@ -1,3 +1,7 @@
+h2 {
+  color: #555;
+}
+
 .app {
   max-width: 480px;
   margin: 60px auto;
