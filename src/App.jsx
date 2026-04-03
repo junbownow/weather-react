@@ -40,12 +40,44 @@ function App() {
     }
   };
 
+  const fetchWeatherByLocation = () => {
+    if (!navigator.geolocation) {
+      setError('お使いのブラウザはGeoLocationに対応していません');
+      return;
+    }
+
+    setLoading(true);
+    setError('');
+    setWeather(null);
+
+    navigator.geolocation.getCurrentPosition(
+      async (position) => {
+        const { latitude, longitude } = position.coords;
+        try {
+          const res = await fetch(`https://api.openweathermap.org/data/2.5/weather?lat=${latitude}&lon=${longitude}&appid=${API_KEY}&units=metric&lang=ja`);
+          if (!res.ok) throw new Error('転記情報は取得できませんでした');
+          const data = await res.json();
+          setWeather(data);
+        } catch (err) {
+          setError(err.message);
+        } finally {
+          setLoading(false);
+        }
+      },
+      () => {
+        setError('位置情報の取得が許可されませんでした');
+        setLoading(false);
+      }
+    );
+  };
+
   return (
     <div className="app">
       <h1>天気アプリ</h1>
       <div className="search-box">
         <input type="text" placeholder="都市名を入力（例：Tokyo）" value={city} onChange={(e) => setCity(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && fetchWeather()} />
         <button onClick={fetchWeather}>検索</button>
+        <button onClick={fetchWeatherByLocation}>現在地</button>
       </div>
 
       {loading && <p>読み込み中...</p>}
