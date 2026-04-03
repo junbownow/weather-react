@@ -8,11 +8,12 @@ function App() {
   const [weather, setWeather] = useState(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [forecast, setForecast] = useState(null);
 
   // APIキーの読み込み
   const API_KEY = import.meta.env.VITE_WEATHER_API_KEY;
 
-  // fetchWeather関数
+  // fetchWeather関数（都市名で検索）
   const fetchWeather = async () => {
     // バリデーション
     if (!city.trim()) return;
@@ -31,8 +32,11 @@ function App() {
       }
 
       const data = await res.json();
-
       setWeather(data);
+
+      const forecastRes = await fetch(`https://api.openweathermap.org/data/2.5/forecast?q=${city}&appid=${API_KEY}&units=metric&lang=ja`);
+      const forecastData = await forecastRes.json();
+      setForecast(forecastData);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -40,6 +44,7 @@ function App() {
     }
   };
 
+  // fetchWeatherByLocation関数（現在地で検索）
   const fetchWeatherByLocation = () => {
     if (!navigator.geolocation) {
       setError('お使いのブラウザはGeoLocationに対応していません');
@@ -56,8 +61,13 @@ function App() {
         try {
           const res = await fetch(`https://api.openweathermap.org/data/2.5/weather?lat=${latitude}&lon=${longitude}&appid=${API_KEY}&units=metric&lang=ja`);
           if (!res.ok) throw new Error('転記情報は取得できませんでした');
+
           const data = await res.json();
           setWeather(data);
+
+          const forecastRes = await fetch(`https://api.openweathermap.org/data/2.5/forecast?lat=${latitude}&lon=${longitude}&appid=${API_KEY}&units=metric&lang=ja`);
+          const forecastData = await forecastRes.json();
+          setForecast(forecastData);
         } catch (err) {
           setError(err.message);
         } finally {
@@ -82,7 +92,7 @@ function App() {
 
       {loading && <p>読み込み中...</p>}
       {error && <p className="error">{error}</p>}
-      {weather && <WeatherCard weather={weather} />}
+      {weather && <WeatherCard weather={weather} forecast={forecast} />}
     </div>
   );
 }
